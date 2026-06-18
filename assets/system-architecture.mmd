@@ -1,0 +1,11 @@
+flowchart LR
+    HMI[HMI / WinCC] <--> NET[PROFINET Switch]
+    NET <--> PLC1[PLC-1 上料站 S7-1200]
+    NET <--> PLC2[PLC-2 搬运站 S7-1200]
+    NET <--> PLC3[PLC-3 下料站 S7-1200]
+    PLC1 --> LoadConv[上料传送带]
+    PLC1 --> Stopper[挡料气缸]
+    PLC2 --> Robot[搬运机械手]
+    PLC2 --> Gripper[夹爪/升降/旋转]
+    PLC3 --> UnloadConv[下料传送带]
+    PLC3 --> Storage[仓位检测]

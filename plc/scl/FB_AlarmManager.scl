@@ -1,0 +1,46 @@
+FUNCTION_BLOCK "FB_AlarmManager"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    EmergencyStop       : Bool;
+    ModeConflict        : Bool;
+    CommTimeout         : Bool;
+    LoadTimeout         : Bool;
+    RobotMoveTimeout    : Bool;
+    GripTimeout         : Bool;
+    UnloadTimeout       : Bool;
+    ResetCmd            : Bool;
+END_VAR
+VAR_OUTPUT
+    Fault               : Bool;
+    AlarmCode           : Int;
+END_VAR
+BEGIN
+    IF ResetCmd AND NOT EmergencyStop THEN
+        Fault := FALSE;
+        AlarmCode := 0;
+    END_IF;
+
+    IF EmergencyStop THEN
+        Fault := TRUE;
+        AlarmCode := 1;
+    ELSIF CommTimeout THEN
+        Fault := TRUE;
+        AlarmCode := 40;
+    ELSIF ModeConflict THEN
+        Fault := TRUE;
+        AlarmCode := 50;
+    ELSIF LoadTimeout THEN
+        Fault := TRUE;
+        AlarmCode := 10;
+    ELSIF RobotMoveTimeout THEN
+        Fault := TRUE;
+        AlarmCode := 21;
+    ELSIF GripTimeout THEN
+        Fault := TRUE;
+        AlarmCode := 22;
+    ELSIF UnloadTimeout THEN
+        Fault := TRUE;
+        AlarmCode := 30;
+    END_IF;
+END_FUNCTION_BLOCK

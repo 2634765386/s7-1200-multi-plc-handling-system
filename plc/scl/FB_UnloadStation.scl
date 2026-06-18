@@ -1,0 +1,69 @@
+FUNCTION_BLOCK "FB_UnloadStation"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    AutoMode            : Bool;
+    ResetCmd            : Bool;
+    Fault               : Bool;
+    PlaceRequest        : Bool;
+    PlaceDone           : Bool;
+    PosFree             : Bool;
+    PartArrived         : Bool;
+    StorageFull         : Bool;
+END_VAR
+VAR_OUTPUT
+    ConvRun             : Bool;
+    Stopper             : Bool;
+    UnloadReady         : Bool;
+    CycleDone           : Bool;
+    Step                : Int;
+END_VAR
+BEGIN
+    IF ResetCmd THEN
+        Step := 0;
+        CycleDone := FALSE;
+    END_IF;
+
+    IF Fault OR StorageFull THEN
+        Step := 900;
+    END_IF;
+
+    ConvRun := FALSE;
+    Stopper := FALSE;
+    UnloadReady := AutoMode AND PosFree AND NOT Fault AND NOT StorageFull;
+
+    CASE Step OF
+        0:
+            CycleDone := FALSE;
+            IF AutoMode AND PlaceRequest AND UnloadReady THEN
+                Step := 10;
+            END_IF;
+
+        10:
+            Stopper := TRUE;
+            IF PlaceDone THEN
+                Step := 20;
+            END_IF;
+
+        20:
+            ConvRun := TRUE;
+            IF PartArrived THEN
+                Step := 30;
+            END_IF;
+
+        30:
+            ConvRun := FALSE;
+            CycleDone := TRUE;
+            IF NOT PlaceRequest THEN
+                Step := 0;
+            END_IF;
+
+        900:
+            ConvRun := FALSE;
+            Stopper := FALSE;
+            UnloadReady := FALSE;
+            CycleDone := FALSE;
+    ELSE
+        Step := 900;
+    END_CASE;
+END_FUNCTION_BLOCK

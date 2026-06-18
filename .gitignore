@@ -1,0 +1,9 @@
+*.ap*
+*.zap*
+*.zip
+*.bak
+*.log
+.vscode/
+.idea/
+build/
+exports/

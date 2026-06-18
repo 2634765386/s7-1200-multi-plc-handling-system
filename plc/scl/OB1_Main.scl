@@ -1,0 +1,23 @@
+ORGANIZATION_BLOCK "OB1"
+VERSION : 0.1
+BEGIN
+    // Main scan cycle example.
+    // In a real TIA Portal project, instantiate station FBs with instance DBs
+    // and connect each signal to actual I/O tags and communication DB tags.
+
+    // "FB_AlarmManager_DB"(
+    //     EmergencyStop := "EmergencyStop",
+    //     ModeConflict := "AutoMode" AND "ManualMode",
+    //     CommTimeout := "CommTimeout",
+    //     LoadTimeout := "LoadTimeout",
+    //     RobotMoveTimeout := "RobotMoveTimeout",
+    //     GripTimeout := "GripTimeout",
+    //     UnloadTimeout := "UnloadTimeout",
+    //     ResetCmd := "ResetButton",
+    //     Fault => "SystemFault",
+    //     AlarmCode => "AlarmCode");
+
+    // "FB_LoadStation_DB"(...);
+    // "FB_RobotStation_DB"(...);
+    // "FB_UnloadStation_DB"(...);
+END_ORGANIZATION_BLOCK

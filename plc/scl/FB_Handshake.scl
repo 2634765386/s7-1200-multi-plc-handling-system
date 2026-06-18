@@ -1,0 +1,42 @@
+FUNCTION_BLOCK "FB_Handshake"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    LocalReady      : Bool;
+    LocalFault      : Bool;
+    RemoteRequest   : Bool;
+    RemoteDone      : Bool;
+    AckReset        : Bool;
+END_VAR
+VAR_OUTPUT
+    Ready           : Bool;
+    Busy            : Bool;
+    Done            : Bool;
+    Fault           : Bool;
+END_VAR
+VAR
+    LatchBusy       : Bool;
+    LatchDone       : Bool;
+END_VAR
+BEGIN
+    Fault := LocalFault;
+    Ready := LocalReady AND NOT LocalFault AND NOT LatchBusy;
+
+    IF AckReset THEN
+        LatchBusy := FALSE;
+        LatchDone := FALSE;
+    END_IF;
+
+    IF RemoteRequest AND Ready THEN
+        LatchBusy := TRUE;
+        LatchDone := FALSE;
+    END_IF;
+
+    IF RemoteDone AND LatchBusy THEN
+        LatchBusy := FALSE;
+        LatchDone := TRUE;
+    END_IF;
+
+    Busy := LatchBusy;
+    Done := LatchDone;
+END_FUNCTION_BLOCK

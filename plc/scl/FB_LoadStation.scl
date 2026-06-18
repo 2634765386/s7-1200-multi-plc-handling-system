@@ -1,0 +1,87 @@
+FUNCTION_BLOCK "FB_LoadStation"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    AutoMode            : Bool;
+    ResetCmd            : Bool;
+    Fault               : Bool;
+    PartSensor          : Bool;
+    PartAtPickPos       : Bool;
+    StopperBack         : Bool;
+    StopperForward      : Bool;
+    RobotReady          : Bool;
+    PickDone            : Bool;
+END_VAR
+VAR_OUTPUT
+    ConvRun             : Bool;
+    StopperExtend       : Bool;
+    StopperRetract      : Bool;
+    LoadRequest         : Bool;
+    LoadReady           : Bool;
+    Step                : Int;
+END_VAR
+BEGIN
+    IF ResetCmd THEN
+        Step := 0;
+        LoadRequest := FALSE;
+    END_IF;
+
+    IF Fault THEN
+        Step := 900;
+    END_IF;
+
+    ConvRun := FALSE;
+    StopperExtend := FALSE;
+    StopperRetract := FALSE;
+    LoadReady := NOT Fault AND AutoMode;
+
+    CASE Step OF
+        0:
+            LoadRequest := FALSE;
+            StopperRetract := TRUE;
+            IF AutoMode AND NOT Fault THEN
+                Step := 10;
+            END_IF;
+
+        10:
+            ConvRun := TRUE;
+            StopperRetract := TRUE;
+            IF PartSensor THEN
+                Step := 20;
+            END_IF;
+
+        20:
+            ConvRun := TRUE;
+            StopperExtend := TRUE;
+            IF PartAtPickPos AND StopperForward THEN
+                Step := 30;
+            END_IF;
+
+        30:
+            LoadRequest := TRUE;
+            IF RobotReady THEN
+                Step := 40;
+            END_IF;
+
+        40:
+            LoadRequest := TRUE;
+            IF PickDone THEN
+                Step := 50;
+            END_IF;
+
+        50:
+            LoadRequest := FALSE;
+            StopperRetract := TRUE;
+            IF StopperBack THEN
+                Step := 10;
+            END_IF;
+
+        900:
+            ConvRun := FALSE;
+            StopperExtend := FALSE;
+            StopperRetract := FALSE;
+            LoadRequest := FALSE;
+    ELSE
+        Step := 900;
+    END_CASE;
+END_FUNCTION_BLOCK

@@ -1,0 +1,137 @@
+FUNCTION_BLOCK "FB_RobotStation"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    AutoMode            : Bool;
+    ResetCmd            : Bool;
+    Fault               : Bool;
+    LoadRequest         : Bool;
+    UnloadReady         : Bool;
+    CycleDone           : Bool;
+    RobotHome           : Bool;
+    RobotAtLoad         : Bool;
+    RobotAtUnload       : Bool;
+    LiftUp              : Bool;
+    LiftDown            : Bool;
+    GripperOpenFb       : Bool;
+    GripperCloseFb      : Bool;
+END_VAR
+VAR_OUTPUT
+    MoveLoad            : Bool;
+    MoveUnload          : Bool;
+    MoveHome            : Bool;
+    LiftDownCmd         : Bool;
+    LiftUpCmd           : Bool;
+    GripperOpen         : Bool;
+    GripperClose        : Bool;
+    RobotReady          : Bool;
+    RobotBusy           : Bool;
+    PickDone            : Bool;
+    PlaceRequest        : Bool;
+    PlaceDone           : Bool;
+    Step                : Int;
+END_VAR
+BEGIN
+    IF ResetCmd THEN
+        Step := 0;
+        PickDone := FALSE;
+        PlaceDone := FALSE;
+        PlaceRequest := FALSE;
+    END_IF;
+
+    IF Fault THEN
+        Step := 900;
+    END_IF;
+
+    MoveLoad := FALSE;
+    MoveUnload := FALSE;
+    MoveHome := FALSE;
+    LiftDownCmd := FALSE;
+    LiftUpCmd := FALSE;
+    GripperOpen := FALSE;
+    GripperClose := FALSE;
+    RobotBusy := Step > 0 AND Step < 900;
+    RobotReady := AutoMode AND NOT Fault AND RobotHome AND LiftUp AND GripperOpenFb AND Step = 0;
+
+    CASE Step OF
+        0:
+            PickDone := FALSE;
+            PlaceDone := FALSE;
+            PlaceRequest := FALSE;
+            IF AutoMode AND LoadRequest AND RobotReady THEN
+                Step := 10;
+            END_IF;
+
+        10:
+            MoveLoad := TRUE;
+            IF RobotAtLoad THEN
+                Step := 20;
+            END_IF;
+
+        20:
+            LiftDownCmd := TRUE;
+            IF LiftDown THEN
+                Step := 30;
+            END_IF;
+
+        30:
+            GripperClose := TRUE;
+            IF GripperCloseFb THEN
+                Step := 40;
+            END_IF;
+
+        40:
+            LiftUpCmd := TRUE;
+            IF LiftUp THEN
+                PickDone := TRUE;
+                Step := 50;
+            END_IF;
+
+        50:
+            MoveUnload := TRUE;
+            IF RobotAtUnload AND UnloadReady THEN
+                PlaceRequest := TRUE;
+                Step := 60;
+            END_IF;
+
+        60:
+            LiftDownCmd := TRUE;
+            IF LiftDown THEN
+                Step := 70;
+            END_IF;
+
+        70:
+            GripperOpen := TRUE;
+            IF GripperOpenFb THEN
+                PlaceDone := TRUE;
+                Step := 80;
+            END_IF;
+
+        80:
+            LiftUpCmd := TRUE;
+            IF LiftUp THEN
+                Step := 90;
+            END_IF;
+
+        90:
+            MoveHome := TRUE;
+            IF RobotHome THEN
+                Step := 100;
+            END_IF;
+
+        100:
+            IF CycleDone THEN
+                PickDone := FALSE;
+                PlaceDone := FALSE;
+                PlaceRequest := FALSE;
+                Step := 0;
+            END_IF;
+
+        900:
+            PickDone := FALSE;
+            PlaceDone := FALSE;
+            PlaceRequest := FALSE;
+    ELSE
+        Step := 900;
+    END_CASE;
+END_FUNCTION_BLOCK
